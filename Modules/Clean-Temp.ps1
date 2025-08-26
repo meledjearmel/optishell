@@ -5,6 +5,19 @@
     Supprime les fichiers temporaires système et utilisateur pour libérer de l'espace disque
 #>
 
+# Fonction de logging locale si Add-LogEntry n'est pas disponible
+if (-not (Get-Command "Add-LogEntry" -ErrorAction SilentlyContinue)) {
+    function Add-LogEntry {
+        param(
+            [string]$Message,
+            [string]$Type = "INFO"
+        )
+        $timestamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
+        $logEntry = "[$timestamp] [$Type] $Message"
+        Write-Host $logEntry -ForegroundColor $(if ($Type -eq "ERROR") { "Red" } elseif ($Type -eq "SUCCESS") { "Green" } else { "White" })
+    }
+}
+
 # Import des utilitaires de progression
 $progressUtilsPath = Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) "Progress-Utils.ps1"
 if (Test-Path $progressUtilsPath) {

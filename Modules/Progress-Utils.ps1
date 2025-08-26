@@ -311,5 +311,5 @@ function Test-ProgressBars {
     Write-Host "✅ Démonstration terminée !" -ForegroundColor Green
 }
 
-# Export des fonctions
-Export-ModuleMember -Function Show-ProgressBar, Show-SpinnerProgress, Show-FileProgress, Show-DataProgress, Format-FileSize, Show-TimerProgress, Show-MultiStepProgress, Test-ProgressBars
+# Les fonctions sont automatiquement disponibles via dot-sourcing
+# Export-ModuleMember n'est pas nécessaire quand le module est chargé avec "."

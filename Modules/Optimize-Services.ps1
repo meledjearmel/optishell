@@ -5,6 +5,19 @@
     Identifie et propose de désactiver les services inutiles pour améliorer les performances
 #>
 
+# Fonction de logging locale si Add-LogEntry n'est pas disponible
+if (-not (Get-Command "Add-LogEntry" -ErrorAction SilentlyContinue)) {
+    function Add-LogEntry {
+        param(
+            [string]$Message,
+            [string]$Type = "INFO"
+        )
+        $timestamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
+        $logEntry = "[$timestamp] [$Type] $Message"
+        Write-Host $logEntry -ForegroundColor $(if ($Type -eq "ERROR") { "Red" } elseif ($Type -eq "SUCCESS") { "Green" } else { "White" })
+    }
+}
+
 Add-LogEntry "=== DÉBUT OPTIMISATION SERVICES ==="
 
 # Fonction pour obtenir les informations détaillées d'un service
@@ -65,7 +78,23 @@ $unnecessaryServices = @(
 
 # Analyse des services en cours d'exécution
 Add-LogEntry "Analyse des services en cours d'exécution..."
-$runningServices = Get-Service | Where-Object { $_.Status -eq "Running" }
+$runningServices = @()
+try {
+    $runningServices = Get-Service -ErrorAction SilentlyContinue | Where-Object { 
+        $_.Status -eq "Running" 
+    } | Where-Object {
+        # Filtrer les services qui causent des erreurs de permission
+        $serviceName = $_.Name
+        try {
+            $null = Get-Service -Name $serviceName -ErrorAction Stop
+            return $true
+        } catch {
+            return $false
+        }
+    }
+} catch {
+    Add-LogEntry "Erreur lors de l'analyse des services : $($_.Exception.Message)" "ERROR"
+}
 Add-LogEntry "Nombre total de services en cours d'exécution : $($runningServices.Count)"
 
 # Identification des services inutiles en cours d'exécution
@@ -130,7 +159,23 @@ if ($unnecessaryRunningServices.Count -gt 0) {
 
 # Optimisation des services de démarrage automatique
 Add-LogEntry "Analyse des services de démarrage automatique..."
-$autoServices = Get-Service | Where-Object { $_.StartType -eq "Automatic" }
+$autoServices = @()
+try {
+    $autoServices = Get-Service -ErrorAction SilentlyContinue | Where-Object { 
+        $_.StartType -eq "Automatic" 
+    } | Where-Object {
+        # Filtrer les services qui causent des erreurs de permission
+        $serviceName = $_.Name
+        try {
+            $null = Get-Service -Name $serviceName -ErrorAction Stop
+            return $true
+        } catch {
+            return $false
+        }
+    }
+} catch {
+    Add-LogEntry "Erreur lors de l'analyse des services automatiques : $($_.Exception.Message)" "ERROR"
+}
 Add-LogEntry "Nombre de services en démarrage automatique : $($autoServices.Count)"
 
 # Identification des services automatiques potentiellement inutiles

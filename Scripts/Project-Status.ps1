@@ -1,17 +1,19 @@
-#Requires -Version 5.1
+#Requires -Version 2.0
 
 <#
 .SYNOPSIS
     État complet du projet OptiShell
 .DESCRIPTION
     Affiche un résumé complet de l'état du projet et de toutes les fonctionnalités
+    Compatible Windows 7/8/8.1/10/11
 #>
 
-Write-Host "╔══════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
-Write-Host "║                    ÉTAT DU PROJET OPTISHELL                ║" -ForegroundColor Cyan
-Write-Host "║                        Version 1.0                          ║" -ForegroundColor Cyan
-Write-Host "╚══════════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
-Write-Host ""
+function Show-ProjectStatus {
+    Write-Host "╔══════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
+    Write-Host "║                    ÉTAT DU PROJET OPTISHELL                ║" -ForegroundColor Cyan
+    Write-Host "║                        Version 1.0                          ║" -ForegroundColor Cyan
+    Write-Host "╚══════════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
+    Write-Host ""
 
 # État de l'installation
 Write-Host "=== ÉTAT DE L'INSTALLATION ===" -ForegroundColor Yellow
@@ -37,22 +39,23 @@ Write-Host ""
 # Fichiers du projet
 Write-Host "=== FICHIERS DU PROJET ===" -ForegroundColor Yellow
 $scriptPath = Split-Path -Parent $MyInvocation.MyCommand.Path
+$projectRoot = Split-Path -Parent $scriptPath
 
 $projectFiles = @(
-    @{ Name = "Run-Optimize.ps1"; Description = "Script principal" },
-    @{ Name = "Install-OptiShell.ps1"; Description = "Installation" },
-    @{ Name = "Uninstall-OptiShell.ps1"; Description = "Désinstallation" },
-    @{ Name = "OptiShell.ps1"; Description = "Wrapper local" },
+    @{ Name = "Scripts\Run-Optimize.ps1"; Description = "Script principal" },
+    @{ Name = "Installation\Install-OptiShell.ps1"; Description = "Installation" },
+    @{ Name = "Installation\Uninstall-OptiShell.ps1"; Description = "Désinstallation" },
+    @{ Name = "Scripts\OptiShell.ps1"; Description = "Wrapper local" },
     @{ Name = "README.md"; Description = "Documentation" },
-    @{ Name = "INSTALLATION-README.md"; Description = "Guide d'installation" },
-    @{ Name = "Test-Optimization.ps1"; Description = "Test d'intégrité" },
-    @{ Name = "Test-Installation.ps1"; Description = "Test d'installation" },
-    @{ Name = "Test-Uninstall.ps1"; Description = "Test de désinstallation" },
-    @{ Name = "Project-Status.ps1"; Description = "État du projet" }
+    @{ Name = "Install.bat"; Description = "Installation simplifiée" },
+    @{ Name = "Tests\Test-Integrity.ps1"; Description = "Test d'intégrité" },
+    @{ Name = "Tests\Test-Installation.ps1"; Description = "Test d'installation" },
+    @{ Name = "Tests\Test-Uninstall.ps1"; Description = "Test de désinstallation" },
+    @{ Name = "Scripts\Project-Status.ps1"; Description = "État du projet" }
 )
 
 foreach ($file in $projectFiles) {
-    $filePath = Join-Path $scriptPath $file.Name
+    $filePath = Join-Path $projectRoot $file.Name
     if (Test-Path $filePath) {
         Write-Host "✅ $($file.Name) - $($file.Description)" -ForegroundColor Green
     } else {
@@ -184,3 +187,9 @@ Write-Host "╚═════════════════════�
 Write-Host ""
 Write-Host "Appuyez sur une touche pour continuer..." -ForegroundColor Gray
 $null = $Host.UI.RawUI.ReadKey("NoEcho,IncludeKeyDown")
+}
+
+# Exécuter la fonction si le script est lancé directement
+if ($MyInvocation.InvocationName -eq $MyInvocation.MyCommand.Name) {
+    Show-ProjectStatus
+}

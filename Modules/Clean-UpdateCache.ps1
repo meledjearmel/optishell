@@ -5,6 +5,19 @@
     Nettoie complètement le cache Windows Update et redémarre les services associés
 #>
 
+# Fonction de logging locale si Add-LogEntry n'est pas disponible
+if (-not (Get-Command "Add-LogEntry" -ErrorAction SilentlyContinue)) {
+    function Add-LogEntry {
+        param(
+            [string]$Message,
+            [string]$Type = "INFO"
+        )
+        $timestamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
+        $logEntry = "[$timestamp] [$Type] $Message"
+        Write-Host $logEntry -ForegroundColor $(if ($Type -eq "ERROR") { "Red" } elseif ($Type -eq "SUCCESS") { "Green" } else { "White" })
+    }
+}
+
 Add-LogEntry "=== DÉBUT NETTOYAGE CACHE WINDOWS UPDATE ==="
 
 # Fonction pour obtenir la taille d'un dossier
@@ -91,9 +104,30 @@ foreach ($service in $services) {
 # Réinitialisation des composants Windows Update
 Add-LogEntry "Réinitialisation des composants Windows Update..."
 try {
-    # Réinitialisation du store Windows
-    Get-AppXPackage -AllUsers | Foreach {Add-AppxPackage -DisableDevelopmentMode -Register "$($_.InstallLocation)\AppXManifest.xml"}
-    Add-LogEntry "Store Windows réinitialisé"
+    # Vérifier si le module Appx est disponible
+    if (Get-Module -ListAvailable -Name Appx -ErrorAction SilentlyContinue) {
+        try {
+            Import-Module Appx -Force -ErrorAction Stop
+            Add-LogEntry "Module Appx importé avec succès"
+            
+            # Réinitialisation du store Windows
+            Get-AppXPackage -AllUsers -ErrorAction SilentlyContinue | ForEach-Object {
+                try {
+                    if ($_.InstallLocation -and (Test-Path "$($_.InstallLocation)\AppXManifest.xml")) {
+                        Add-AppxPackage -DisableDevelopmentMode -Register "$($_.InstallLocation)\AppXManifest.xml" -ErrorAction SilentlyContinue
+                    }
+                } catch {
+                    # Ignorer les erreurs individuelles de packages
+                }
+            }
+            Add-LogEntry "Store Windows réinitialisé"
+        }
+        catch {
+            Add-LogEntry "Impossible d'importer le module Appx. Réinitialisation du store ignorée." "ERROR"
+        }
+    } else {
+        Add-LogEntry "Module Appx non disponible. Réinitialisation du store ignorée." "INFO"
+    }
 }
 catch {
     Add-LogEntry "Erreur lors de la réinitialisation du store : $($_.Exception.Message)" "ERROR"

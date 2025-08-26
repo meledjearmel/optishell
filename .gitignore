@@ -1,0 +1,41 @@
+# Fichiers générés automatiquement lors de l'installation
+Scripts/OptiShell.ps1
+Installation/Uninstall-OptiShell.ps1
+Documentation/INSTALLATION-README.md
+
+# Fichiers .bat de lancement (optionnels)
+Installation/Install-OptiShell.bat
+Installation/Uninstall-OptiShell.bat
+
+# Script d'installation PowerShell (optionnel)
+Installation/Install-PowerShell.ps1
+
+# Logs et rapports
+Logs/
+*.log
+*.txt
+*.html
+
+# Fichiers temporaires PowerShell
+*.tmp
+*.temp
+
+# Dossiers d'intégration Windows (générés)
+WindowsIntegration/
+
+# Fichiers de test temporaires
+Tests/temp/
+Tests/*.temp.ps1
+
+# Sauvegarde de versions
+version.json
+backup/
+
+# Fichiers système Windows
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# Fichiers PowerShell temporaires
+*.ps1~
+*_backup.ps1
